@@ -2,21 +2,35 @@ import { auth } from './auth'
 import { NextResponse } from 'next/server'
 
 export default auth((req) => {
+  const { pathname } = req.nextUrl
   const isLoggedIn = !!req.auth
-  const isLoginPage = req.nextUrl.pathname === '/login'
-  const isPublic =
-    req.nextUrl.pathname.startsWith('/api/auth') ||
-    req.nextUrl.pathname === '/register'
+  const role = (req.auth?.user as any)?.role
 
-  if (isPublic) return NextResponse.next()
+  const isAuthApi = pathname.startsWith('/api/auth')
+  const isLoginPage = pathname === '/login'
+  const isRegisterPage = pathname === '/register'
 
-  if (!isLoggedIn && !isLoginPage) {
-    const loginUrl = new URL('/login', req.url)
-    loginUrl.searchParams.set('callbackUrl', req.nextUrl.pathname)
-    return NextResponse.redirect(loginUrl)
+  // Always allow auth API
+  if (isAuthApi) return NextResponse.next()
+
+  // Already logged in → don't allow login/register pages
+  if (isLoggedIn && (isLoginPage || isRegisterPage)) {
+    return NextResponse.redirect(new URL('/', req.url))
   }
 
-  if (isLoggedIn && isLoginPage) {
+  // Not logged in → only allow login/register
+  if (!isLoggedIn && !isLoginPage && !isRegisterPage) {
+    const loginUrl = new URL('/login', req.url)
+    loginUrl.searchParams.set('callbackUrl', pathname)
+    return NextResponse.redirect(loginUrl)
+  }
+  // Pending or suspended → back to login
+  if (role === 'pending' || role === 'suspended') {
+    return NextResponse.redirect(new URL('/login', req.url))
+  }
+
+  // /admin/* → only admin, everyone else goes to dashboard
+  if (pathname.startsWith('/admin') && role !== 'admin') {
     return NextResponse.redirect(new URL('/', req.url))
   }
 

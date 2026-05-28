@@ -80,16 +80,16 @@ function timeAgo(dateStr: string) {
 export default function Dashboard() {
   const router = useRouter()
   const [employees, setEmployees] = useState<Employee[]>([])
-  const [hrName, setHrName] = useState('')
+  const [name, setName] = useState('')
   const [docsCount, setDocsCount] = useState<number | null>(null)
   const [recentDocs, setRecentDocs] = useState<DocLog[]>([])
   const [loading, setLoading] = useState(true)
   const [docsLoading, setDocsLoading] = useState(true)
 
   useEffect(() => {
-    fetch('/api/settings')
+    fetch('/api/user/profile')
       .then((r) => r.json())
-      .then((s) => setHrName(s.profile?.name?.split(' ')[0] ?? ''))
+      .then((s) => setName(s.name?.split(' ')[0] ?? ''))
       .catch(() => {})
 
     fetch('/api/employees')
@@ -119,7 +119,7 @@ export default function Dashboard() {
         <div>
           <h1 className='page-title'>
             {getGreeting()}
-            {hrName ? `, ${hrName}` : ''}
+            {name ? `, ${name}` : ''}
           </h1>
           <p className='page-sub'>
             Track employees, templates, and document output in one place.

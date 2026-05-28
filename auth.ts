@@ -1,10 +1,24 @@
-import NextAuth from 'next-auth'
+import NextAuth, { CredentialsSignin } from 'next-auth'
 import Credentials from 'next-auth/providers/credentials'
 import Google from 'next-auth/providers/google'
 import GitHub from 'next-auth/providers/github'
 import bcrypt from 'bcryptjs'
 import { connectDB } from '@/lib/mongodb'
 import { User } from '@/lib/models/User'
+
+// Custom error classes — NextAuth v5 preserves the `code` field
+class UserNotFoundError extends CredentialsSignin {
+  code = 'NOT_FOUND'
+}
+class WrongPasswordError extends CredentialsSignin {
+  code = 'WRONG_PASSWORD'
+}
+class PendingError extends CredentialsSignin {
+  code = 'PENDING'
+}
+class SuspendedError extends CredentialsSignin {
+  code = 'SUSPENDED'
+}
 
 const providers: any[] = [
   Credentials({
@@ -15,16 +29,17 @@ const providers: any[] = [
     async authorize(credentials) {
       await connectDB()
       const user = await User.findOne({ email: credentials?.email })
+      console.log('User found:', user) // Debugging log
 
-      if (!user) throw new Error('No account found with this email.')
-      if (user.role === 'pending') throw new Error('pending')
+      if (!user) throw new UserNotFoundError()
+      if (user.role === 'pending') throw new PendingError()
+      if (user.role === 'suspended') throw new SuspendedError()
 
       const valid = await bcrypt.compare(
         credentials?.password as string,
         user.password,
       )
-
-      if (!valid) throw new Error('Invalid password.')
+      if (!valid) throw new WrongPasswordError()
 
       return {
         id: user._id.toString(),

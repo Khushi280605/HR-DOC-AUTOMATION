@@ -10,6 +10,8 @@
   },
   "dependencies": {
     "@sparticuz/chromium-min": "^147.0.0",
+    "@supabase/ssr": "^0.10.3",
+    "@supabase/supabase-js": "^2.106.2",
     "bcryptjs": "^3.0.3",
     "docx": "^9.6.1",
     "docxtemplater": "^3.68.7",

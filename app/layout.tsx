@@ -7,7 +7,7 @@ import '../app/globals.css'
 const sora = Sora({ subsets: ['latin'], weight: ['300', '400', '500', '600'] })
 
 export const metadata: Metadata = {
-  title: 'HRDocs Portal',
+  title: 'AntDocs Portal',
   description: 'HR document automation portal.',
 }
 

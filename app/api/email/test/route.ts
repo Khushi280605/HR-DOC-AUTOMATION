@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
     await transporter.sendMail({
       from: smtp.user,
       to: to || smtp.user,
-      subject: '✅ HRDocs — SMTP test successful',
+      subject: '✅ AntDocs — SMTP test successful',
       text: 'Your SMTP configuration is working correctly. You can now send documents to employees.',
     })
 

@@ -4,7 +4,7 @@ export interface IUser extends Document {
   name: string
   email: string
   password: string
-  role: 'admin' | 'pending' | 'approved'
+  role: 'admin' | 'pending' | 'approved' | 'suspended'
   createdAt: Date
 }
 
@@ -14,7 +14,7 @@ const UserSchema = new Schema<IUser>({
   password: { type: String, required: true },
   role: {
     type: String,
-    enum: ['admin', 'pending', 'approved'],
+    enum: ['admin', 'pending', 'approved', 'suspended'],
     default: 'pending',
   },
   createdAt: { type: Date, default: Date.now },

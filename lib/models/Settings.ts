@@ -38,6 +38,15 @@ const SettingsSchema = new Schema(
       emailStatus: { type: Boolean, default: true },
       weeklySummary: { type: Boolean, default: false },
     },
+    templates: [
+      {
+        value: { type: String, required: true },
+        name: { type: String, required: true },
+        exists: { type: Boolean, default: false },
+        updatedAt: { type: String },
+        size: { type: String },
+      },
+    ],
   },
   { timestamps: true },
 )
